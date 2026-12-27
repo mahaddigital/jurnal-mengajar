@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurnal Mengajar</title>
+<meta name="theme-color" content="#17382F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jurnal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#17382F;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#EDF1EE}
+  #splash{position:fixed;inset:0;z-index:2;background:#17382F;color:#DCE8E2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;transition:opacity .35s}
+  #splash.selesai{opacity:0;pointer-events:none}
+  #splash img{width:96px;height:96px;border-radius:20px}
+  #splash p{margin:0;font-size:15px;max-width:320px;line-height:1.5}
+  #splash a{color:#F2B705;font-weight:600;font-size:15px}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){#splash{transition:none}}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <p id="pesan">Memuat Jurnal Mengajar…</p>
+  <a id="langsung" href="#" hidden>Buka langsung di browser</a>
+</div>
+<iframe id="app" title="Jurnal Mengajar" allow="clipboard-write; fullscreen"></iframe>
+<script src="config.js"></script>
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  var pesan = document.getElementById('pesan');
+  var langsung = document.getElementById('langsung');
+  var frame = document.getElementById('app');
+  var url = (typeof APPS_SCRIPT_URL === 'string' ? APPS_SCRIPT_URL : '').trim();
+
+  if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)) {
+    pesan.textContent = 'Alamat aplikasi belum diisi. Buka file config.js, lalu isi APPS_SCRIPT_URL dengan alamat web app yang berakhiran /exec.';
+    return;
+  }
+
+  var selesai = false;
+  langsung.href = url;
+  frame.addEventListener('load', function () {
+    selesai = true;
+    splash.classList.add('selesai');
+    setTimeout(function () { splash.hidden = true; }, 400);
+  });
+  frame.src = url;
+
+  setTimeout(function () {
+    if (!selesai) {
+      pesan.textContent = navigator.onLine
+        ? 'Memuat lebih lama dari biasanya…'
+        : 'Tidak ada koneksi internet. Sambungkan internet lalu muat ulang.';
+      langsung.hidden = false;
+    }
+  }, 12000);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
